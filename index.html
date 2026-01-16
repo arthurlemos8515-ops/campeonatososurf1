@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Campeonato de Surf</title>
+  <style>
+    body {
+      font-family: 'Poppins', Arial, sans-serif;
+      background: linear-gradient(135deg, #e0f7fa, #ffffff);
+      margin: 0;
+      padding: 20px;
+      color: #004d40;
+    }
+    h1 {
+      text-align: center;
+      font-size: 2.5em;
+      color: #006064;
+      margin-bottom: 10px;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.15);
+    }
+    .tabs {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .tab {
+      padding: 10px 20px;
+      cursor: pointer;
+      background: #00897b;
+      color: white;
+      margin: 0 5px;
+      border-radius: 8px 8px 0 0;
+      font-weight: 600;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+      transition: 0.3s;
+    }
+    .tab.active {
+      background: #00695c;
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    .subtitulo {
+      text-align: center;
+      color: #00796b;
+      margin-bottom: 30px;
+      font-weight: 500;
+    }
+    .selecao-bateria {
+      text-align: center;
+      margin-bottom: 30px;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+    .selecao-bateria h3 {
+      color: #006064;
+      margin-bottom: 15px;
+    }
+    .bateria-select {
+      font-size: 16px;
+      padding: 10px 15px;
+      border-radius: 6px;
+      border: 2px solid #00897b;
+      margin: 10px;
+      font-weight: 600;
+      background: white;
+      color: #004d40;
+      cursor: pointer;
+    }
+    .controle-tempo {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .tempo-select {
+      font-size: 16px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      margin-right: 10px;
+    }
+    .cronometro {
+      font-size: 2em;
+      font-weight: bold;
+      color: #004d40;
+      margin-top: 15px;
+      transition: color 0.3s ease;
+    }
+    .cronometro.alerta {
+      color: #e53935;
+      animation: piscar 1s infinite;
+    }
+    @keyframes piscar {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .competidores {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+    .competidor {
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .competidor label {
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .competidor input {
+      padding: 8px;
+      border: none;
+      border-radius: 6px;
+      width: 100%;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .competidor input:disabled {
+      background: #d0d0d0;
+      color: #555;
+      cursor: not-allowed;
+    }
+    .competidor.classificado {
+      border: 3px solid #4caf50;
+      box-shadow: 0 0 15px rgba(76, 175, 80, 0.4);
+    }
+    .competidor .badge-classificado {
+      background: #4caf50;
+      color: white;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      margin-bottom: 5px;
+      display: inline-block;
+    }
+    .preto { background: #212121; color: white; }
+    .vermelho { background: #ef5350; color: white; }
+    .branco { background: #f5f5f5; color: #333; }
+    .azul { background: #42a5f5; color: white; }
+    .btn {
+      background: #00897b;
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+      display: block;
+      margin: 10px auto;
+      font-weight: 600;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+    }
+    .btn:hover {
+      background: #00695c;
+      transform: scale(1.05);
+    }
+    .btn-finalizar {
+      background: #e53935;
+    }
+    .btn-finalizar:hover {
+      background: #c62828;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      margin-bottom: 20px;
+    }
+    th {
+      background-color: #004d40;
+      color: white;
+      padding: 10px;
+      font-size: 15px;
+    }
+    td {
+      padding: 8px;
+      text-align: center;
+      border-bottom: 1px solid #ddd;
+    }
+    tr:nth-child(even) {
+      background-color: #f5f5f5;
+    }
+    input[type="number"] {
+      width: 60px;
+      padding: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    .melhor-nota {
+      background-color: #c8e6c9 !important;
+      font-weight: bold;
+      border: 2px solid #388e3c;
+    }
+    .resultado-total {
+      text-align: right;
+      font-weight: 600;
+      color: #004d40;
+      margin-top: 5px;
+    }
+    .classificacao-container {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+      margin-top: 30px;
+    }
+    .classificacao-container h2 {
+      color: #006064;
+      border-bottom: 2px solid #006064;
+      padding-bottom: 5px;
+      margin-bottom: 15px;
+    }
+    .classificacao {
+      font-size: 18px;
+      margin: 8px 0;
+    }
+    .resultado-bateria {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+    .resultado-bateria h3 {
+      color: #006064;
+      border-bottom: 2px solid #00897b;
+      padding-bottom: 10px;
+      margin-bottom: 15px;
+    }
+    .posicao-item {
+      padding: 10px;
+      margin: 5px 0;
+      border-radius: 8px;
+      font-size: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .posicao-1 { background: #ffd700; color: #333; font-weight: bold; }
+    .posicao-2 { background: #c0c0c0; color: #333; font-weight: bold; }
+    .posicao-3 { background: #cd7f32; color: white; font-weight: bold; }
+    .posicao-4 { background: #e0e0e0; color: #333; }
+    .filtros-container {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 25px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+    .filtros-botoes {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-filtro {
+      background: #e0e0e0;
+      color: #333;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-weight: 600;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .btn-filtro:hover {
+      background: #d0d0d0;
+      transform: translateY(-2px);
+    }
+    .btn-filtro.active {
+      background: #00897b;
+      color: white;
+    }
+    .alerta-chaveamento {
+      background: #fff3cd;
+      border: 2px solid #ffc107;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 20px;
+      text-align: center;
+      color: #856404;
+      font-weight: 600;
+    }
+    .alerta-chaveamento.sucesso {
+      background: #d4edda;
+      border-color: #28a745;
+      color: #155724;
+    }
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      color: #555;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🏄‍♂️ Campeonato de Surf</h1>
+<div class="tabs">
+  <div class="tab active" onclick="abrirAba('avaliacao')">Avaliação</div>
+  <div class="tab" onclick="abrirAba('classificacoes')">Classificações</div>
+</div>
+
+<!-- ABA AVALIAÇÃO -->
+<div id="avaliacao" class="tab-content active">
+  <p class="subtitulo">Avaliação da Bateria - Notas e Classificação</p>
+
+  <div class="selecao-bateria">
+    <h3>Selecione a Bateria</h3>
+    <select id="faseSelect" class="bateria-select" onchange="mudarFase()">
+      <option value="">-- Selecione a Fase --</option>
+      <option value="grupo">Fase de Grupos</option>
+      <option value="semifinal">Semifinais</option>
+      <option value="final">Final</option>
+    </select>
+    <select id="bateriaSelect" class="bateria-select" style="display:none;" onchange="mudarBateria()">
+      <option value="">-- Selecione a Bateria --</option>
+    </select>
+    <div id="infoBateria" style="margin-top:15px; font-weight:600; color:#006064;"></div>
+  </div>
+
+  <div id="areaAvaliacao" style="display:none;">
+    <div id="alertaChaveamento"></div>
+    
+    <div class="controle-tempo">
+      <select id="tempoBateria" class="tempo-select">
+        <option value="15">15 minutos</option>
+        <option value="20" selected>20 minutos</option>
+      </select>
+      <button class="btn" onclick="iniciarCronometro()">Iniciar Cronômetro</button>
+      <div id="cronometro" class="cronometro">00:00</div>
+    </div>
+
+    <div class="competidores">
+      <div class="competidor preto" id="competidor1">
+        <label>PRETO</label>
+        <input type="text" id="atleta1" placeholder="Nome do competidor preto" oninput="salvarLocalStorage()">
+      </div>
+      <div class="competidor vermelho" id="competidor2">
+        <label>VERMELHO</label>
+        <input type="text" id="atleta2" placeholder="Nome do competidor vermelho" oninput="salvarLocalStorage()">
+      </div>
+      <div class="competidor branco" id="competidor3">
+        <label>BRANCO</label>
+        <input type="text" id="atleta3" placeholder="Nome do competidor branco" oninput="salvarLocalStorage()">
+      </div>
+      <div class="competidor azul" id="competidor4">
+        <label>AZUL</label>
+        <input type="text" id="atleta4" placeholder="Nome do competidor azul" oninput="salvarLocalStorage()">
+      </div>
+    </div>
+
+    <button class="btn" onclick="gerarTabelas()">Iniciar Bateria</button>
+    <div id="avaliacoes"></div>
+    <button class="btn btn-finalizar" onclick="finalizarBateria()" style="display:none;" id="btnFinalizar">Finalizar e Salvar Bateria</button>
+  </div>
+</div>
+
+<!-- ABA CLASSIFICAÇÕES -->
+<div id="classificacoes" class="tab-content">
+  <p class="subtitulo">Resultados das Baterias Finalizadas</p>
+  
+  <div class="filtros-container">
+    <h3 style="color:#006064; margin-bottom:15px; text-align:center;">Filtrar por Fase:</h3>
+    <div class="filtros-botoes">
+      <button class="btn-filtro active" onclick="filtrarFase('todas')">Todas</button>
+      <button class="btn-filtro" onclick="filtrarFase('grupo')">Fase de Grupos</button>
+      <button class="btn-filtro" onclick="filtrarFase('semifinal')">Semifinais</button>
+      <button class="btn-filtro" onclick="filtrarFase('final')">Final</button>
+    </div>
+  </div>
+  
+  <div id="resultadosBaterias"></div>
+</div>
+
+<footer>🏄‍♂️ Sistema de Avaliação com Cronômetro – desenvolvido por ARTHUR LEMOS</footer>
+
+<script>
+  // ================== Variáveis Globais ==================
+  let bateriaAtual = null;
+  let resultadosBaterias = JSON.parse(localStorage.getItem('surf_resultados') || '{}');
+  let filtroAtivo = 'todas';
+  
+  const estruturaBaterias = {
+    grupo: [
+      { id: 'grupo_1', nome: 'Grupo - Bateria 1' },
+      { id: 'grupo_2', nome: 'Grupo - Bateria 2' },
+      { id: 'grupo_3', nome: 'Grupo - Bateria 3' },
+      { id: 'grupo_4', nome: 'Grupo - Bateria 4' }
+    ],
+    semifinal: [
+      { id: 'semi_1', nome: 'Semifinal 1' },
+      { id: 'semi_2', nome: 'Semifinal 2' }
+    ],
+    final: [
+      { id: 'final_1', nome: 'Final' }
+    ]
+  };
+
+  // ================== Abas ==================
+  function abrirAba(nome) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    document.getElementById(nome).classList.add('active');
+    
+    if(nome === 'classificacoes') {
+      exibirResultados();
+    }
+  }
+
+  // ================== Chaveamento Automático ==================
+  function verificarChaveamentoAutomatico(bateriaId) {
+    const alertaDiv = document.getElementById('alertaChaveamento');
+    alertaDiv.innerHTML = '';
+    
+    // Limpar badges e estilos anteriores
+    for(let i=1; i<=4; i++) {
+      const comp = document.getElementById(`competidor${i}`);
+      comp.classList.remove('classificado');
+      const badge = comp.querySelector('.badge-classificado');
+      if(badge) badge.remove();
+    }
+    
+    // Semifinal 1
+    if(bateriaId === 'semi_1') {
+      const gruposFinalizados = ['grupo_1', 'grupo_2', 'grupo_3', 'grupo_4'].every(id => resultadosBaterias[id]);
+      
+      if(gruposFinalizados) {
+        const atletas = [
+          { nome: resultadosBaterias.grupo_1.resultados[0].nome, origem: '1º Bateria 1' },
+          { nome: resultadosBaterias.grupo_2.resultados[1].nome, origem: '2º Bateria 2' },
+          { nome: resultadosBaterias.grupo_3.resultados[0].nome, origem: '1º Bateria 3' },
+          { nome: resultadosBaterias.grupo_4.resultados[1].nome, origem: '2º Bateria 4' }
+        ];
+        
+        preencherAtletasClassificados(atletas);
+        alertaDiv.innerHTML = '<div class="alerta-chaveamento sucesso">✅ Atletas classificados automaticamente da Fase de Grupos!</div>';
+      } else {
+        alertaDiv.innerHTML = '<div class="alerta-chaveamento">⚠️ Finalize todas as 4 baterias de grupo para gerar o chaveamento automático</div>';
+      }
+    }
+    
+    // Semifinal 2
+    if(bateriaId === 'semi_2') {
+      const gruposFinalizados = ['grupo_1', 'grupo_2', 'grupo_3', 'grupo_4'].every(id => resultadosBaterias[id]);
+      
+      if(gruposFinalizados) {
+        const atletas = [
+          { nome: resultadosBaterias.grupo_1.resultados[1].nome, origem: '2º Bateria 1' },
+          { nome: resultadosBaterias.grupo_2.resultados[0].nome, origem: '1º Bateria 2' },
+          { nome: resultadosBaterias.grupo_3.resultados[1].nome, origem: '2º Bateria 3' },
+          { nome: resultadosBaterias.grupo_4.resultados[0].nome, origem: '1º Bateria 4' }
+        ];
+        
+        preencherAtletasClassificados(atletas);
+        alertaDiv.innerHTML = '<div class="alerta-chaveamento sucesso">✅ Atletas classificados automaticamente da Fase de Grupos!</div>';
+      } else {
+        alertaDiv.innerHTML = '<div class="alerta-chaveamento">⚠️ Finalize todas as 4 baterias de grupo para gerar o chaveamento automático</div>';
+      }
+    }
+    
+    // Final
+    if(bateriaId === 'final_1') {
+      const semisFinalizadas = ['semi_1', 'semi_2'].every(id => resultadosBaterias[id]);
+      
+      if(semisFinalizadas) {
+        const atletas = [
+          { nome: resultadosBaterias.semi_1.resultados[0].nome, origem: '1º Semifinal 1' },
+          { nome: resultadosBaterias.semi_1.resultados[1].nome, origem: '2º Semifinal 1' },
+          { nome: resultadosBaterias.semi_2.resultados[0].nome, origem: '1º Semifinal 2' },
+          { nome: resultadosBaterias.semi_2.resultados[1].nome, origem: '2º Semifinal 2' }
+        ];
+        
+        preencherAtletasClassificados(atletas);
+        alertaDiv.innerHTML = '<div class="alerta-chaveamento sucesso">✅ Atletas classificados automaticamente das Semifinais!</div>';
+      } else {
+        alertaDiv.innerHTML = '<div class="alerta-chaveamento">⚠️ Finalize as 2 semifinais para gerar o chaveamento automático</div>';
+      }
+    }
+  }
+
+  function preencherAtletasClassificados(atletas) {
+    atletas.forEach((atleta, index) => {
+      const input = document.getElementById(`atleta${index + 1}`);
+      input.value = atleta.nome;
+      input.disabled = true;
+      
+      const comp = document.getElementById(`competidor${index + 1}`);
+      comp.classList.add('classificado');
+      
+      const badge = document.createElement('div');
+      badge.className = 'badge-classificado';
+      badge.textContent = `✓ ${atleta.origem}`;
+      comp.insertBefore(badge, comp.querySelector('label'));
+    });
+  }
+
+  // ================== Seleção de Bateria ==================
+  function mudarFase() {
+    const fase = document.getElementById('faseSelect').value;
+    const bateriaSelect = document.getElementById('bateriaSelect');
+    
+    if(!fase) {
+      bateriaSelect.style.display = 'none';
+      document.getElementById('areaAvaliacao').style.display = 'none';
+      return;
+    }
+    
+    bateriaSelect.innerHTML = '<option value="">-- Selecione a Bateria --</option>';
+    estruturaBaterias[fase].forEach(bat => {
+      const option = document.createElement('option');
+      option.value = bat.id;
+      option.textContent = bat.nome;
+      bateriaSelect.appendChild(option);
+    });
+    
+    bateriaSelect.style.display = 'inline-block';
+    document.getElementById('areaAvaliacao').style.display = 'none';
+  }
+
+  function mudarBateria() {
+    const bateriaId = document.getElementById('bateriaSelect').value;
+    if(!bateriaId) {
+      document.getElementById('areaAvaliacao').style.display = 'none';
+      return;
+    }
+    
+    bateriaAtual = bateriaId;
+    const fase = document.getElementById('faseSelect').value;
+    const bateria = estruturaBaterias[fase].find(b => b.id === bateriaId);
+    
+    document.getElementById('infoBateria').textContent = `Avaliando: ${bateria.nome}`;
+    document.getElementById('areaAvaliacao').style.display = 'block';
+    
+    // Limpar formulário
+    document.getElementById('avaliacoes').innerHTML = '';
+    document.getElementById('btnFinalizar').style.display = 'none';
+    
+    // Limpar e habilitar todos os inputs
+    for(let i=1; i<=4; i++) {
+      const input = document.getElementById(`atleta${i}`);
+      input.value = '';
+      input.disabled = false;
+      const comp = document.getElementById(`competidor${i}`);
+      comp.classList.remove('classificado');
+      const badge = comp.querySelector('.badge-classificado');
+      if(badge) badge.remove();
+    }
+    
+    // Verificar chaveamento automático
+    verificarChaveamentoAutomatico(bateriaId);
+    
+    // Carregar dados se já existirem
+    carregarDadosBateria(bateriaId);
+  }
+
+  // ================== Cronômetro ==================
+  let intervalo = null;
+  let tempoRestante = 0;
+  
+  function iniciarCronometro() {
+    clearInterval(intervalo);
+    const minutosSelecionados = parseInt(document.getElementById('tempoBateria').value);
+    tempoRestante = minutosSelecionados * 60;
+    atualizarDisplay();
+    const cronometroEl = document.getElementById('cronometro');
+    cronometroEl.classList.remove('alerta');
+    intervalo = setInterval(() => {
+      tempoRestante--;
+      atualizarDisplay();
+      if (tempoRestante <= 60) cronometroEl.classList.add('alerta');
+      if (tempoRestante <= 0) {
+        clearInterval(intervalo);
+        cronometroEl.textContent = "TEMPO ENCERRADO!";
+        cronometroEl.classList.add('alerta');
+        tocarAlerta();
+      }
+      salvarLocalStorage();
+    }, 1000);
+  }
+
+  function atualizarDisplay() {
+    const min = Math.floor(tempoRestante / 60);
+    const seg = tempoRestante % 60;
+    document.getElementById('cronometro').textContent =
+      `${String(min).padStart(2,'0')}:${String(seg).padStart(2,'0')}`;
+  }
+
+  function tocarAlerta() {
+    const audio = new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg');
+    audio.play();
+  }
+
+  // ================== Avaliação ==================
+  const maxOndas = 10;
+  const maxJuizes = 3;
+  let nomesAtletas = [];
+
+  function gerarTabelas() {
+    const container = document.getElementById('avaliacoes');
+    container.innerHTML = '';
+    nomesAtletas = [];
+
+    const nomes = [
+      document.getElementById('atleta1').value.trim(),
+      document.getElementById('atleta2').value.trim(),
+      document.getElementById('atleta3').value.trim(),
+      document.getElementById('atleta4').value.trim()
+    ];
+    const cores = ['PRETO','VERMELHO','BRANCO','AZUL'];
+
+    for(let i=0;i<nomes.length;i++){
+      if(!nomes[i]) { alert(`Preencha ${cores[i]}`); return; }
+      nomesAtletas.push(`${cores[i]} - ${nomes[i]}`);
+
+      const div = document.createElement('div');
+      div.style.marginBottom="40px";
+      const corTitulo={'PRETO':'#212121','VERMELHO':'#e53935','BRANCO':'#555','AZUL':'#1e88e5'}[cores[i]];
+      div.innerHTML=`<h2 style="color:${corTitulo}">${cores[i]} - ${nomes[i]}</h2>`;
+      const table=document.createElement('table');
+      let thead=`<thead><tr><th>Onda</th>`;
+      for(let j=1;j<=maxJuizes;j++) thead+=`<th>Juiz ${j}</th>`;
+      thead+=`<th>Média</th></tr></thead>`;
+      let tbody='<tbody>';
+      for(let onda=1;onda<=maxOndas;onda++){
+        tbody+=`<tr><td>${onda}</td>`;
+        for(let j=1;j<=maxJuizes;j++){
+          tbody+=`<td><input type="number" step="0.1" min="0" max="10"
+          data-atleta="${i}" data-onda="${onda-1}" data-juiz="${j-1}" oninput="entradaAutomatica(this)"></td>`;
+        }
+        tbody+=`<td class="media" data-atleta="${i}" data-onda="${onda-1}">-</td></tr>`;
+      }
+      tbody+='</tbody>';
+      table.innerHTML=thead+tbody;
+      div.appendChild(table);
+      const resultadoTotal=document.createElement('p');
+      resultadoTotal.className='resultado-total';
+      resultadoTotal.innerHTML=`Soma das 2 Melhores Ondas: <span id="melhores-${i}">-</span>`;
+      div.appendChild(resultadoTotal);
+      container.appendChild(div);
+    }
+    calcularClassificacaoGeral();
+    document.getElementById('btnFinalizar').style.display = 'block';
+  }
+
+  function entradaAutomatica(input){
+    const atletaIndex=parseInt(input.getAttribute('data-atleta'));
+    calcularNotas(atletaIndex);
+    calcularClassificacaoGeral();
+    salvarLocalStorage();
+  }
+
+  function calcularNotas(atletaIndex){
+    let medias=[];
+    const celulas=document.querySelectorAll(`td.media[data-atleta="${atletaIndex}"]`);
+    celulas.forEach(c=>c.classList.remove('melhor-nota'));
+    for(let onda=0;onda<maxOndas;onda++){
+      let soma=0,count=0;
+      for(let juiz=0;juiz<maxJuizes;juiz++){
+        const input=document.querySelector(`input[data-atleta="${atletaIndex}"][data-onda="${onda}"][data-juiz="${juiz}"]`);
+        const val=parseFloat(input.value);
+        if(!isNaN(val) && val>=0 && val<=10){ soma+=val; count++; }
+      }
+      const media=count>0?(soma/count).toFixed(2):'-';
+      const celulaMedia=document.querySelector(`td.media[data-atleta="${atletaIndex}"][data-onda="${onda}"]`);
+      celulaMedia.textContent=media;
+      if(media!=='-') medias.push({onda,valor:parseFloat(media),celula:celulaMedia});
+    }
+    medias.sort((a,b)=>b.valor-a.valor);
+    let somaMelhores=0;
+    for(let i=0;i<Math.min(2,medias.length);i++){
+      medias[i].celula.classList.add('melhor-nota');
+      somaMelhores+=medias[i].valor;
+    }
+    document.getElementById(`melhores-${atletaIndex}`).textContent=somaMelhores>0?somaMelhores.toFixed(2):'-';
+  }
+
+  function calcularClassificacaoGeral(){
+    const resultados=[];
+    for(let i=0;i<nomesAtletas.length;i++){
+      const soma=parseFloat(document.getElementById(`melhores-${i}`)?.textContent);
+      if(!isNaN(soma)) resultados.push({nome:nomesAtletas[i],soma});
+    }
+    resultados.sort((a,b)=>b.soma-a.soma);
+    const divClassificacao=document.getElementById('classificacaoGeral');
+    if(!divClassificacao){
+      const newDiv=document.createElement('div');
+      newDiv.id='classificacaoGeral';
+      newDiv.className='classificacao-container';
+      document.getElementById('avaliacoes').appendChild(newDiv);
+    }
+    const container=document.getElementById('classificacaoGeral');
+    container.innerHTML='<h2>🏆 Classificação Geral</h2>';
+    resultados.forEach((r,index)=>{
+      container.innerHTML+=`<p class="classificacao">${index+1}º - ${r.nome}: ${r.soma.toFixed(2)} pts</p>`;
+    });
+    if(resultados.length===0) container.innerHTML+='<p>Nenhuma nota calculada ainda.</p>';
+  }
+
+  // ================== Finalizar Bateria ==================
+  function finalizarBateria() {
+    if(!bateriaAtual) return;
+    
+    const resultados=[];
+    for(let i=0;i<nomesAtletas.length;i++){
+      const soma=parseFloat(document.getElementById(`melhores-${i}`)?.textContent);
+      
+      // Coletar todas as médias das ondas
+      let todasMedias = [];
+      for(let onda=0; onda<maxOndas; onda++){
+        const celulaMedia = document.querySelector(`td.media[data-atleta="${i}"][data-onda="${onda}"]`);
+        const media = celulaMedia?.textContent;
+        if(media !== '-') {
+          todasMedias.push(parseFloat(media));
+        }
+      }
+      
+      // Ordenar e pegar as 2 melhores
+      todasMedias.sort((a,b) => b-a);
+      const duasMelhores = todasMedias.slice(0, 2);
+      
+      if(!isNaN(soma)) {
+        resultados.push({
+          nome: nomesAtletas[i],
+          soma: soma,
+          melhorNota1: duasMelhores[0] || 0,
+          melhorNota2: duasMelhores[1] || 0
+        });
+      }
+    }
+    
+    if(resultados.length === 0) {
+      alert('Não há notas para salvar!');
+      return;
+    }
+    
+    resultados.sort((a,b)=>b.soma-a.soma);
+    
+    const fase = document.getElementById('faseSelect').value;
+    const bateria = estruturaBaterias[fase].find(b => b.id === bateriaAtual);
+    
+    // Calcular total da bateria
+    const totalBateria = resultados.reduce((acc, res) => acc + res.soma, 0);
+    
+    resultadosBaterias[bateriaAtual] = {
+      nome: bateria.nome,
+      fase: fase,
+      resultados: resultados,
+      totalBateria: totalBateria,
+      timestamp: new Date().toLocaleString('pt-BR')
+    };
+    
+    localStorage.setItem('surf_resultados', JSON.stringify(resultadosBaterias));
+    
+    alert(`Bateria "${bateria.nome}" finalizada e salva com sucesso!`);
+    
+    // Limpar formulário
+    document.getElementById('faseSelect').value = '';
+    mudarFase();
+  }
+
+  // ================== Filtrar Fase ==================
+  function filtrarFase(fase) {
+    filtroAtivo = fase;
+    
+    // Atualizar botões ativos
+    document.querySelectorAll('.btn-filtro').forEach(btn => {
+      btn.classList.remove('active');
+    });
+    event.currentTarget.classList.add('active');
+    
+    // Exibir resultados filtrados
+    exibirResultados();
+  }
+
+  // ================== Exibir Resultados ==================
+  function exibirResultados() {
+    const container = document.getElementById('resultadosBaterias');
+    container.innerHTML = '';
+    
+    if(Object.keys(resultadosBaterias).length === 0) {
+      container.innerHTML = '<p style="text-align:center; color:#999;">Nenhuma bateria finalizada ainda.</p>';
+      return;
+    }
+    
+    // Agrupar por fase
+    const porFase = { grupo: [], semifinal: [], final: [] };
+    
+    Object.values(resultadosBaterias).forEach(bateria => {
+      porFase[bateria.fase].push(bateria);
+    });
+    
+    // Determinar quais fases exibir baseado no filtro
+    let fasesParaExibir = [];
+    if(filtroAtivo === 'todas') {
+      fasesParaExibir = ['grupo', 'semifinal', 'final'];
+    } else {
+      fasesParaExibir = [filtroAtivo];
+    }
+    
+    // Exibir cada fase
+    const nomeFases = { grupo: 'Fase de Grupos', semifinal: 'Semifinais', final: 'Final' };
+    
+    let temResultados = false;
+    
+    fasesParaExibir.forEach(fase => {
+      if(porFase[fase].length > 0) {
+        temResultados = true;
+        const faseDiv = document.createElement('div');
+        faseDiv.className = 'resultado-bateria';
+        faseDiv.innerHTML = `<h2 style="color:#006064; border-bottom:3px solid #00897b; padding-bottom:10px;">${nomeFases[fase]}</h2>`;
+        
+        porFase[fase].forEach(bateria => {
+          const bateriaDiv = document.createElement('div');
+          bateriaDiv.style.marginBottom = '25px';
+          bateriaDiv.innerHTML = `
+            <h3>${bateria.nome}</h3>
+            <p style="color:#999; font-size:14px; margin-bottom:15px;">Finalizada em: ${bateria.timestamp}</p>
+          `;
+          
+          bateria.resultados.forEach((res, index) => {
+            const posDiv = document.createElement('div');
+            posDiv.className = `posicao-item posicao-${index + 1}`;
+            
+            const nota1 = res.melhorNota1 !== undefined ? res.melhorNota1.toFixed(2) : '-';
+            const nota2 = res.melhorNota2 !== undefined ? res.melhorNota2.toFixed(2) : '-';
+            
+            posDiv.innerHTML = `
+              <div style="flex:1;">
+                <div style="font-size:16px; margin-bottom:3px;">${index + 1}º lugar - ${res.nome}</div>
+                <div style="font-size:13px; opacity:0.8;">Melhores ondas: ${nota1} + ${nota2}</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-weight:bold; font-size:18px;">${res.soma.toFixed(2)} pts</div>
+              </div>
+            `;
+            bateriaDiv.appendChild(posDiv);
+          });
+          
+          // Adicionar total da bateria
+          const totalDiv = document.createElement('div');
+          totalDiv.style.marginTop = '15px';
+          totalDiv.style.padding = '12px';
+          totalDiv.style.background = '#e0f2f1';
+          totalDiv.style.borderRadius = '8px';
+          totalDiv.style.fontWeight = 'bold';
+          totalDiv.style.fontSize = '16px';
+          totalDiv.style.color = '#004d40';
+          totalDiv.style.textAlign = 'right';
+          totalDiv.innerHTML = `Total da Bateria: ${bateria.totalBateria ? bateria.totalBateria.toFixed(2) : '0.00'} pts`;
+          bateriaDiv.appendChild(totalDiv);
+          
+          faseDiv.appendChild(bateriaDiv);
+        });
+        
+        container.appendChild(faseDiv);
+      }
+    });
+    
+    if(!temResultados) {
+      const nomeFiltro = filtroAtivo === 'todas' ? 'Nenhuma bateria' : `Nenhuma bateria de ${nomeFases[filtroAtivo]}`;
+      container.innerHTML = `<p style="text-align:center; color:#999;">${nomeFiltro} finalizada ainda.</p>`;
+    }
+  }
+
+  // ================== LOCAL STORAGE ==================
+  function salvarLocalStorage(){
+    const avaliacoesData = [];
+    for(let i=0;i<4;i++){
+      const notas=[];
+      for(let onda=0;onda<maxOndas;onda++){
+        const ondaNotas=[];
+        for(let juiz=0;juiz<maxJuizes;juiz++){
+          const input=document.querySelector(`input[data-atleta="${i}"][data-onda="${onda}"][data-juiz="${juiz}"]`);
+          ondaNotas.push(input?.value||'');
+        }
+        notas.push(ondaNotas);
+      }
+      avaliacoesData.push({
+        nome:document.getElementById(`atleta${i+1}`)?.value||'',
+        notas
+      });
+    }
+    
+    localStorage.setItem('surf_bateria_atual', bateriaAtual);
+    localStorage.setItem('surf_avaliacoes_temp', JSON.stringify(avaliacoesData));
+    localStorage.setItem('surf_tempo', tempoRestante);
+  }
+
+  function carregarDadosBateria(bateriaId){
+    const saved = localStorage.getItem('surf_bateria_atual');
+    if(saved === bateriaId) {
+      const avaliacoesData=JSON.parse(localStorage.getItem('surf_avaliacoes_temp')||'[]');
+      
+      // Só carregar nomes se não foram preenchidos automaticamente
+      const primeiroInput = document.getElementById('atleta1');
+      if(!primeiroInput.disabled) {
+        avaliacoesData.forEach((atleta,i)=>{
+          document.getElementById(`atleta${i+1}`) && (document.getElementById(`atleta${i+1}`).value=atleta.nome);
+        });
+      }
+      
+      if(avaliacoesData[0]?.nome || primeiroInput.value) {
+        gerarTabelas();
+        avaliacoesData.forEach((atleta,i)=>{
+          atleta.notas.forEach((onda,j)=>{
+            onda.forEach((nota,k)=>{
+              const input=document.querySelector(`input[data-atleta="${i}"][data-onda="${j}"][data-juiz="${k}"]`);
+              input && (input.value=nota);
+            });
+          });
+          calcularNotas(i);
+        });
+      }
+      
+      const tempo=localStorage.getItem('surf_tempo');
+      if(tempo) tempoRestante=parseInt(tempo);
+      atualizarDisplay();
+    }
+  }
+
+  // Carregar resultados ao iniciar
+  exibirResultados();
+</script>
+
+</body>
+</html>
